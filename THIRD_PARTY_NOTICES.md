@@ -2,6 +2,17 @@
 
 LexiBridge code: MIT License (see LICENSE).
 
+## Bundled software
+
+- [PDF.js](https://github.com/mozilla/pdf.js), Apache License 2.0. The viewer, document worker, and
+  rendering assets in `pdfjs/` are built from [upstream commit ea885744](https://github.com/mozilla/pdf.js/commit/ea88574477e5de8e5150930f61637b05e64f575f)
+  (development build 7.0.352). This revision lays out selectable text with the PDF's glyph advances
+  for more accurate word highlights. The `generic` build supplies rendering assets, `minified` supplies
+  the display library and worker, and `components` supplies the viewer and stylesheet. The subtree
+  includes the downstream licenses for character maps, fonts, color profiles, and image decoders.
+- [daisyUI](https://github.com/saadeghi/daisyui), MIT. The compiled button and file input modules
+  in `pdf-ui/` come from [daisyui 5.8.3](https://www.npmjs.com/package/daisyui/v/5.8.3).
+
 ## Bundled data
 
 ### ECDICT

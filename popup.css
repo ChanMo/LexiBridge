@@ -54,6 +54,45 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
+.pdf-popup .brand { padding: 14px 16px 0; }
+.pdf-popup .brand img { width: 20px; height: 20px; }
+.pdf-entry {
+  --color-base-100: var(--surface);
+  --color-base-200: var(--hover);
+  --color-base-content: var(--fg);
+  --color-primary: light-dark(#1f2a44, #d2ddf4);
+  --color-primary-content: light-dark(#fff, #1b2236);
+  --size-field: 0.25rem;
+  --radius-field: 8px;
+  --border: 1px;
+  --depth: 0;
+  padding: 0 16px 16px;
+}
+.site[hidden], .pdf-entry[hidden], .rate-link[hidden] { display: none; }
+.pdf-name {
+  margin: 14px 0 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.pdf-entry .btn {
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding-inline: 12px;
+  color: var(--color-primary-content);
+  font-size: 13px;
+}
+.pdf-arrow { font-size: 15px; line-height: 1; opacity: 0.78; }
+.pdf-entry .btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.pdf-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pdf-status:not(:empty) { margin-top: 8px; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .brand {
@@ -111,6 +150,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .site.is-unsupported .switch { cursor: default; }
 
 .styles { padding: 14px 14px 6px; }
+.reader-popup .styles { padding-top: 4px; }
 .label { margin-bottom: 8px; color: var(--muted); font-size: 12px; }
 .segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .segmented label { position: relative; cursor: pointer; }

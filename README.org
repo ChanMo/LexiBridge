@@ -7,6 +7,9 @@ once you know it. It never translates the page, and your data stays in your brow
 For learners: [[https://chanmo.github.io/LexiBridge/][简体中文]] · [[https://chanmo.github.io/LexiBridge/zh-TW/][繁體中文]] · [[https://chanmo.github.io/LexiBridge/ja/][日本語]]
 
 - Definitions in Simplified Chinese, Traditional Chinese or Japanese, each with four English levels to pick from
+- Read text-based PDFs with the same word list. Open a PDF in your browser, then click the PDF badge
+  and choose “Open and highlight”. For a local file, enable file URL access in the extension
+  settings or select the file in the reader.
 - Install: [[https://chromewebstore.google.com/detail/mnhdbmjfgoohoajakjkeminblgnbmlhp][Chrome Web Store]] (also works in Edge and other Chromium browsers); for a manual install see the [[https://chanmo.github.io/LexiBridge/install.html][install guide]]
 - Website: https://chanmo.github.io/LexiBridge/
 - License: MIT (=LICENSE=); the sources and licenses of the bundled data are in =THIRD_PARTY_NOTICES.md=
@@ -18,7 +21,7 @@ LexiBridge joins "lexicon" and "bridge": the extension connects you with the wor
 
 ** Development
 
-No dependencies and no build step: in =chrome://extensions=, click "Load unpacked" and pick the repository root.
+No install or build step: in =chrome://extensions=, click "Load unpacked" and pick the repository root.
 
 #+begin_src sh
 npm test          # unit tests (node:test)
@@ -32,6 +35,8 @@ npm run package   # writes dist/lexibridge-<version>.zip, the file uploaded to t
   (Shadow DOM, so page styles don't reach it)
 - =background.js=: install and upgrade, TTS pronunciation, definition lookups in the bundled dictionary
 - =popup.*=: the popup behind the toolbar icon
+- =pdf-tabs.js= and =pdf-reader.*=: native PDF detection, the handoff, and the extension's PDF reader
+- =pdfjs/= and =pdf-ui/=: bundled PDF.js runtime and daisyUI button and file input styles (see =THIRD_PARTY_NOTICES.md=)
 - =options.*=, =level.*=, =blacklist.*=: the extension pages (word list, English level, disabled sites); they share =pages.css= and =page.js=
 - =packs.js=: the language packs and their levels; reads the generated dictionary and level lists under =packs/=
 - =i18n.js=, =_locales/=: interface text (=chrome.i18n=, follows the browser language); =data-i18n= in pages, =t()= in scripts

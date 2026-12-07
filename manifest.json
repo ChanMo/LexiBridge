@@ -1,6 +1,6 @@
 {
   "name": "__MSG_extName__",
-  "version": "1.8.1",
+  "version": "1.9.0",
   "description": "__MSG_extDescription__",
   "default_locale": "zh_CN",
   "manifest_version": 3,
@@ -21,7 +21,11 @@
     "css": ["app.css"]
   }
   ],
-  "permissions": ["tabs", "storage", "tts"],
+  "permissions": ["tabs", "storage", "tts", "webRequest"],
+  "host_permissions": ["http://*/*", "https://*/*", "file:///*"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
   "icons": {
     "16": "icon_16.png",
     "32": "icon_32.png",

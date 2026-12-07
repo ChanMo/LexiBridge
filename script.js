@@ -1,4 +1,10 @@
 (async() => {
+  if(document.contentType === 'application/pdf') {
+    chrome.runtime.sendMessage({action: 'pdf-native'}).catch(() => {});
+    return;
+  }
+  const pdfPages = location.protocol === 'chrome-extension:' && document.getElementById('pdf-pages');
+  const scanRoot = pdfPages || document.body;
   const {t} = LexiBridgeI18n;
   if(!globalThis.Highlight || !CSS.highlights) return;
   let {words = [], blocked = [], pack, highlightStyle = 'underline'} =
@@ -6,7 +12,7 @@
   let dict = LexiBridge.buildDictionary(words);
   let defLang = LexiBridgePacks.getPack(pack).defLang;
   words = null;
-  let enabled = !blocked.includes(location.hostname);
+  let enabled = !!pdfPages || !blocked.includes(location.hostname);
 
   const highlight = new Highlight();
   let highlightName = null;
@@ -50,12 +56,8 @@
       range.startOffset === start && range.endOffset === end;
   }
 
-  function highlightText(node) {
-    const old = records.get(node);
-    if(!acceptText(node)) { clearNode(node); return; }
-    if(old?.text === node.data && old.version === dictionaryVersion && old.entries.every(validEntry)) return;
-    clearNode(node);
-    const entries = LexiBridge.findMatches(node.data, dict).map(m => {
+  function recordMatches(node, matches) {
+    const entries = matches.map(m => {
       const range = document.createRange();
       range.setStart(node, m.start);
       range.setEnd(node, m.end);
@@ -69,7 +71,50 @@
     if(entries.length) records.set(node, {text: node.data, entries, version: dictionaryVersion});
   }
 
+  function highlightText(node) {
+    const old = records.get(node);
+    if(!acceptText(node)) { clearNode(node); return; }
+    if(old?.text === node.data && old.version === dictionaryVersion && old.entries.every(validEntry)) return;
+    clearNode(node);
+    recordMatches(node, LexiBridge.findMatches(node.data, dict));
+  }
+
+  function highlightPdfLayer(layer) {
+    // Consecutive PDF.js spans can belong to the same word. Match the text
+    // of the line and map each fragment back to its own clickable range.
+    const parts = [];
+    let text = '';
+    const walker = document.createTreeWalker(layer, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    for(let node; (node = walker.nextNode());) {
+      if(node.nodeName === 'BR') text += '\n';
+      if(node.nodeType !== Node.TEXT_NODE) continue;
+      clearNode(node);
+      if(!node.parentElement.closest(excluded)) {
+        parts.push({node, offset: text.length, matches: []});
+        text += node.data;
+      }
+    }
+    let first = 0;
+    for(const {start, end, word} of LexiBridge.findMatches(text, dict)) {
+      while(parts[first].offset + parts[first].node.length <= start) first++;
+      const surface = text.slice(start, end);
+      for(let i = first; i < parts.length && parts[i].offset < end; i++) {
+        const {offset, node, matches} = parts[i];
+        const a = Math.max(start - offset, 0), b = Math.min(end - offset, node.length);
+        if(a < b) matches.push({word, start: a, end: b, surface});
+      }
+    }
+    for(const {node, matches} of parts) {
+      if(matches.length && acceptText(node)) recordMatches(node, matches);
+    }
+  }
+
   function* textNodes(root) {
+    if(pdfPages) {
+      if(root.matches('.textLayer')) yield root;
+      else yield* root.querySelectorAll('.textLayer');
+      return;
+    }
     if(root.nodeType === Node.TEXT_NODE) { yield root; return; }
     if(root.nodeType !== Node.ELEMENT_NODE || root.closest(excluded) || root.isContentEditable) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
@@ -81,6 +126,11 @@
 
   function queueScan(root) {
     if(!enabled || !root?.isConnected) return;
+    if(pdfPages) {
+      if(!pdfPages.contains(root)) return;
+      const element = root.nodeType === Node.ELEMENT_NODE ? root : root.parentElement;
+      root = element.closest('.textLayer') || element;
+    }
     if(root.nodeType === Node.ELEMENT_NODE && root.closest(excluded)) return;
     for(const queued of pending) {
       if(queued.contains(root)) return;
@@ -104,6 +154,7 @@
       }
       const next = iterator.next();
       if(next.done) iterator = null;
+      else if(pdfPages) highlightPdfLayer(next.value);
       else highlightText(next.value);
     } while(performance.now() < deadline);
     report();
@@ -138,7 +189,7 @@
     cancelHover();
     interactionVersion++;
     LexiBridgeUI.closeAll();
-    if(on) queueScan(document.body);
+    if(on) queueScan(scanRoot);
     report();
   }
 
@@ -158,7 +209,8 @@
         queueScan(m.target);
       } else {
         m.removedNodes.forEach(n => removed.add(n));
-        m.addedNodes.forEach(queueScan);
+        if(pdfPages) queueScan(m.target);
+        else m.addedNodes.forEach(queueScan);
       }
     }
     // Clean once per batch, including a subtree removed and reinserted in the
@@ -174,7 +226,7 @@
       LexiBridgeUI.refresh();
       report();
     }
-  }).observe(document.documentElement, {
+  }).observe(pdfPages || document.documentElement, {
     childList: true, characterData: true, subtree: true,
     attributes: true, attributeFilter: ['contenteditable', 'hidden', 'inert', 'aria-hidden']
   });
@@ -186,7 +238,7 @@
       defLang = LexiBridgePacks.getPack(changes.pack.newValue).defLang;
       LexiBridgeUI.closeAll();
     }
-    if(changes.blocked) {
+    if(changes.blocked && !pdfPages) {
       const on = !(changes.blocked.newValue ?? []).includes(location.hostname);
       if(on !== enabled) setEnabled(on);
     }
@@ -206,7 +258,7 @@
         }
       }
       // Keep existing marks visible while new keys are scanned in slices.
-      if(added) queueScan(document.body);
+      if(added) queueScan(scanRoot);
       LexiBridgeUI.refresh();
       report();
     }
@@ -269,7 +321,7 @@
     const {word, range} = entry, definition = dict.get(word);
     const anchor = rangeAnchor(range);
     const box = LexiBridgeUI.showCard({
-      word, surface: range.toString(), definition, lang: defLang, band: band(word),
+      word, surface: entry.surface ?? range.toString(), definition, lang: defLang, band: band(word),
       anchor: () => validEntry(entry) && dict.get(word) === definition ? anchor() : null,
       state: 'known', onSpeak: () => speak(word),
       onKnown: async() => {
@@ -375,6 +427,7 @@
       LexiBridgeUI.hidePill();
       const selection = window.getSelection(), text = selection.toString().trim();
       if(selection.isCollapsed || !LexiBridge.isWord(text) || LexiBridge.lookup(dict, LexiBridge.normalizeWord(text))) return;
+      if(pdfPages && (!pdfPages.contains(selection.anchorNode) || !pdfPages.contains(selection.focusNode))) return;
       const range = selection.getRangeAt(0).cloneRange(), anchor = rangeAnchor(range);
       if(!anchor()) return;
       LexiBridgeUI.showPill(anchor, () => addFromSelection(text, range));
@@ -402,5 +455,5 @@
       }});
     }
   }
-  if(enabled) queueScan(document.body);
+  if(enabled) queueScan(scanRoot);
 })();

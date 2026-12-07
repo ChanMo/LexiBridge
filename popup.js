@@ -3,11 +3,45 @@
   const {t, num} = LexiBridgeI18n;
   LexiBridgeI18n.localize();
   const [tab] = await chrome.tabs.query({active: true, lastFocusedWindow: true});
-  let domain = null;
-  try {
-    const url = new URL(tab.url);
-    if(url.protocol === 'http:' || url.protocol === 'https:') domain = url.hostname;
-  } catch {}
+  const url = URL.parse(tab?.url ?? '');
+  const isPdfReader = tab?.url?.split(/[?#]/, 1)[0] === chrome.runtime.getURL('pdf-reader.html');
+  const domain = url?.protocol === 'http:' || url?.protocol === 'https:' ? url.hostname : null;
+  const pdfRequest = action => chrome.runtime.sendMessage({action, tabId: tab.id, url: tab.url}).catch(() => null);
+
+  if((domain || url?.protocol === 'file:') && (await pdfRequest('pdf-status'))?.pdf) {
+    let name = url.pathname.split('/').at(-1);
+    try { name = decodeURIComponent(name); } catch {}
+    if(url.protocol !== 'file:' && !/\.pdf$/i.test(name)) {
+      const title = tab.title?.trim();
+      name = title && !title.includes('/') && title !== url.host && title !== url.hostname ? title : '';
+    }
+    const fileName = $('pdf-name');
+    fileName.textContent = fileName.title = name || t('popup_pdfCurrent');
+
+    const fileLocked = url.protocol === 'file:' && !(await chrome.extension.isAllowedFileSchemeAccess());
+    const button = $('pdf-open');
+    const label = $('pdf-open-label');
+    const status = $('pdf-status');
+    const actionLabel = t(fileLocked ? 'popup_pdfChoose' : 'popup_pdfOpen');
+    label.textContent = actionLabel;
+    if(fileLocked) status.textContent = t('popup_pdfFileAccess');
+    button.addEventListener('click', async() => {
+      button.disabled = true;
+      label.textContent = t('popup_pdfOpening');
+      status.textContent = '';
+      if((await pdfRequest('pdf-open'))?.pdf) {
+        window.close();
+        return;
+      }
+      button.disabled = false;
+      label.textContent = actionLabel;
+      status.textContent = t('popup_pdfOpenError');
+      button.focus();
+    });
+    document.body.classList.add('pdf-popup');
+    $('pdf-entry').hidden = false;
+    return;
+  }
 
   const R = LexiBridgeReview;
   let {blocked = [], words = [], pack, level, highlightStyle = 'underline', [R.KEY]: review = {}, ...rest} =
@@ -31,7 +65,7 @@
     await chrome.storage.local.set({[R.KNOWN_KEY]: knownCount});
   }
   const storeBuild = R.isStoreBuild(chrome.runtime.getManifest());
-  if(R.shouldShow(review, knownCount, Date.now(), storeBuild)) {
+  if(!isPdfReader && R.shouldShow(review, knownCount, Date.now(), storeBuild)) {
     review = {...review, shownAt: Date.now()};
     await chrome.storage.local.set({[R.KEY]: review});
     const card = $("review");
@@ -77,7 +111,11 @@
     status.textContent = !stats ? t('popup_siteInactive') :
       stats.enabled ? t('popup_siteOnCount', num(stats.count)) : t('popup_siteOff');
   }
-  if(domain) {
+  if(isPdfReader) {
+    site.hidden = true;
+    $('rate-link').hidden = true;
+    document.body.classList.add('reader-popup');
+  } else if(domain) {
     $("domain").textContent = domain;
     toggle.addEventListener("change", async() => {
       blocked = toggle.checked ? blocked.filter(d => d !== domain) : [...blocked, domain];
@@ -105,6 +143,8 @@
     window.close();
   };
   $("level-link").addEventListener("click", () => open('level.html'));
+  $("words-link").addEventListener("click", () => open('options.html'));
+  $("reading-controls").hidden = false;
 
   // Progress through the band of the level: words taken out on pages.
   const packOf = LexiBridgePacks.getPack(pack);
@@ -118,5 +158,4 @@
     $("progress").classList.toggle("is-ready", !!ready);
     $("progress").hidden = false;
   }
-  $("words-link").addEventListener("click", () => open('options.html'));
 })();

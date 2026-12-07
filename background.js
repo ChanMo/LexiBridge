@@ -1,4 +1,4 @@
-importScripts('engines/en-irregular.js', 'lexicon.js', 'packs.js', 'migrate.js', 'review.js');
+importScripts('engines/en-irregular.js', 'lexicon.js', 'packs.js', 'migrate.js', 'review.js', 'pdf-tabs.js');
 
 const P = LexiBridgePacks;
 

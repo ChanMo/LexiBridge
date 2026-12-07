@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
+  <link rel="stylesheet" href="pdf-ui/button.css">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
@@ -10,45 +11,55 @@
     <span class="name">LexiBridge</span>
   </header>
 
-  <aside class="review" id="review" hidden>
-    <h2 data-i18n="review_title">用得还顺手吗？</h2>
-    <p id="review-body"></p>
-    <div class="review-actions">
-      <button type="button" class="primary" data-choice="rate" data-i18n="review_rate">去写评价</button>
-      <button type="button" data-choice="later" data-i18n="review_later">不再提示</button>
-    </div>
-    <a class="review-feedback" href="https://github.com/ChanMo/LexiBridge/issues" target="_blank" rel="noopener" data-i18n="review_feedback">有问题或建议？告诉我们</a>
-    <button type="button" class="review-close" data-choice="closed" data-i18n-attr="title:common_close;aria-label:common_close"></button>
-  </aside>
-
-  <section class="site" id="site">
-    <div class="site-text">
-      <div class="domain" id="domain"></div>
-      <div class="status" id="status"></div>
-    </div>
-    <label class="switch" data-i18n-attr="title:popup_siteToggle">
-      <input type="checkbox" role="switch" id="site-toggle" data-i18n-attr="aria-label:popup_siteToggle" />
-      <span class="track"><span class="thumb"></span></span>
-    </label>
-  </section>
-
-  <section class="styles">
-    <div class="label" data-i18n="popup_highlightStyle">高亮样式</div>
-    <div class="segmented" role="radiogroup" data-i18n-attr="aria-label:popup_highlightStyle">
-      <label><input type="radio" name="style" value="underline" /><span><b class="sample underline">word</b><span data-i18n="popup_styleUnderline">下划线</span></span></label>
-      <label><input type="radio" name="style" value="tint" /><span><b class="sample tint">word</b><span data-i18n="popup_styleTint">底色</span></span></label>
-      <label><input type="radio" name="style" value="dotted" /><span><b class="sample dotted">word</b><span data-i18n="popup_styleDotted">点线</span></span></label>
-    </div>
-  </section>
-
-  <footer class="links">
-    <button type="button" id="words-link"><span data-i18n="common_wordList">单词库</span><span class="count" id="word-count"></span></button>
-    <button type="button" id="level-link">
-      <span data-i18n="common_level">英语水平</span><span class="count" id="level-name"></span>
-      <span class="progress" id="progress" hidden><span id="progress-band"></span><span class="track"><i></i></span><span id="progress-count"></span></span>
+  <section class="pdf-entry" id="pdf-entry" hidden>
+    <p class="pdf-name" id="pdf-name" dir="auto"></p>
+    <button class="btn btn-primary btn-block" type="button" id="pdf-open" aria-describedby="pdf-status">
+      <span id="pdf-open-label" data-i18n="popup_pdfOpen">打开并高亮</span><span class="pdf-arrow" aria-hidden="true">↗</span>
     </button>
-  </footer>
-  <a class="rate-link" id="rate-link" target="_blank" rel="noopener" data-i18n="popup_rateLink">给 LexiBridge 评分</a>
+    <p class="pdf-status" id="pdf-status" role="status"></p>
+  </section>
+
+  <div id="reading-controls" hidden>
+    <aside class="review" id="review" hidden>
+      <h2 data-i18n="review_title">用得还顺手吗？</h2>
+      <p id="review-body"></p>
+      <div class="review-actions">
+        <button type="button" class="primary" data-choice="rate" data-i18n="review_rate">去写评价</button>
+        <button type="button" data-choice="later" data-i18n="review_later">不再提示</button>
+      </div>
+      <a class="review-feedback" href="https://github.com/ChanMo/LexiBridge/issues" target="_blank" rel="noopener" data-i18n="review_feedback">有问题或建议？告诉我们</a>
+      <button type="button" class="review-close" data-choice="closed" data-i18n-attr="title:common_close;aria-label:common_close"></button>
+    </aside>
+
+    <section class="site" id="site">
+      <div class="site-text">
+        <div class="domain" id="domain"></div>
+        <div class="status" id="status"></div>
+      </div>
+      <label class="switch" data-i18n-attr="title:popup_siteToggle">
+        <input type="checkbox" role="switch" id="site-toggle" data-i18n-attr="aria-label:popup_siteToggle" />
+        <span class="track"><span class="thumb"></span></span>
+      </label>
+    </section>
+
+    <section class="styles">
+      <div class="label" data-i18n="popup_highlightStyle">高亮样式</div>
+      <div class="segmented" role="radiogroup" data-i18n-attr="aria-label:popup_highlightStyle">
+        <label><input type="radio" name="style" value="underline" /><span><b class="sample underline">word</b><span data-i18n="popup_styleUnderline">下划线</span></span></label>
+        <label><input type="radio" name="style" value="tint" /><span><b class="sample tint">word</b><span data-i18n="popup_styleTint">底色</span></span></label>
+        <label><input type="radio" name="style" value="dotted" /><span><b class="sample dotted">word</b><span data-i18n="popup_styleDotted">点线</span></span></label>
+      </div>
+    </section>
+
+    <footer class="links">
+      <button type="button" id="words-link"><span data-i18n="common_wordList">单词库</span><span class="count" id="word-count"></span></button>
+      <button type="button" id="level-link">
+        <span data-i18n="common_level">英语水平</span><span class="count" id="level-name"></span>
+        <span class="progress" id="progress" hidden><span id="progress-band"></span><span class="track"><i></i></span><span id="progress-count"></span></span>
+      </button>
+    </footer>
+    <a class="rate-link" id="rate-link" target="_blank" rel="noopener" data-i18n="popup_rateLink">给 LexiBridge 评分</a>
+  </div>
   <script src="lexicon.js"></script>
   <script src="packs.js"></script>
   <script src="i18n.js"></script>

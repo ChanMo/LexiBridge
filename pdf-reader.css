@@ -1,0 +1,60 @@
+.pdf-reader {
+  --color-base-100: var(--surface);
+  --color-base-200: var(--fill-2);
+  --color-base-content: var(--ink);
+  --color-primary: var(--primary);
+  --color-primary-content: var(--on-primary);
+  --size-field: 0.25rem;
+  --radius-field: 8px;
+  --border: 1px;
+  --depth: 0;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+}
+.reader-toolbar, .reader-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.reader-toolbar {
+  min-height: 52px;
+  padding: 8px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.reader-toolbar img { flex: none; border-radius: 6px; }
+.reader-toolbar h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 600 15px/1.4 var(--sans);
+}
+.reader-tools .btn { min-width: 32px; padding-inline: 8px; }
+.reader-page { color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.reader-workspace { position: relative; }
+.reader-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  background: var(--side);
+}
+.reader-scroll:focus-visible { outline-offset: -2px; }
+.reader-scroll .pdfViewer { --page-margin: 12px auto; }
+/* PDF.js sets page dimensions for the content area, inside its page border. */
+.reader-scroll .pdfViewer .page { box-sizing: content-box; }
+.reader-message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 24px;
+  text-align: center;
+  background: var(--bg);
+}
+.reader-message label { display: block; margin-bottom: 6px; }
+.reader-message input { max-width: 100%; }

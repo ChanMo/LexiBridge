@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LexiBridge PDF</title>
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="pdf-ui/button.css">
+  <link rel="stylesheet" href="pdf-ui/fileinput.css">
+  <link rel="stylesheet" href="pdfjs/web/pdf_viewer.css">
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="pdf-reader.css">
+</head>
+<body class="pdf-reader">
+  <header class="reader-toolbar">
+    <img src="icon_48.png" width="24" height="24" alt="LexiBridge">
+    <h1 id="pdf-title">LexiBridge PDF</h1>
+    <div class="reader-tools" id="pdf-tools" hidden>
+      <span class="reader-page" id="pdf-page"></span>
+      <button class="btn btn-sm" type="button" id="pdf-zoom-out" data-i18n-attr="title:page_pdfZoomOut;aria-label:page_pdfZoomOut">−</button>
+      <button class="btn btn-sm" type="button" id="pdf-fit" data-i18n-attr="title:page_pdfFit;aria-label:page_pdfFit">100%</button>
+      <button class="btn btn-sm" type="button" id="pdf-zoom-in" data-i18n-attr="title:page_pdfZoomIn;aria-label:page_pdfZoomIn">+</button>
+    </div>
+  </header>
+  <main class="reader-workspace">
+    <div id="pdf-scroll" class="reader-scroll" role="region" tabindex="0" data-i18n-attr="aria-label:page_pdfDocument" hidden>
+      <div id="pdf-pages" class="pdfViewer"></div>
+    </div>
+    <div class="reader-message" id="pdf-message">
+      <p role="status" id="pdf-status" data-i18n="page_pdfLoading">正在打开 PDF…</p>
+      <div id="pdf-file-picker" hidden>
+        <label for="pdf-file" data-i18n="page_pdfChoose">选择 PDF 文件</label>
+        <input type="file" id="pdf-file" class="file-input" accept=".pdf,application/pdf">
+      </div>
+    </div>
+  </main>
+  <script src="engines/en-irregular.js"></script>
+  <script src="lexicon.js"></script>
+  <script src="packs.js"></script>
+  <script src="i18n.js"></script>
+  <script src="ui.js"></script>
+  <script src="script.js"></script>
+  <script type="module" src="pdf-reader.js"></script>
+</body>
+</html>
